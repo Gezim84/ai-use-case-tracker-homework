@@ -1,0 +1,59 @@
+:root {
+  font-family: system-ui, sans-serif;
+  color: #172a26;
+  background: #f5f8f7;
+}
+
+main {
+  max-width: 26rem;
+  margin: clamp(2rem, 9vh, 6rem) auto;
+  padding: 0 1rem;
+}
+
+h1 {
+  margin: 0 0 1.5rem;
+}
+
+h2 {
+  margin-bottom: 1rem;
+  font-size: 1.25rem;
+}
+
+form {
+  display: grid;
+  gap: 0.5rem;
+}
+
+label {
+  margin-top: 0.5rem;
+  font-weight: 600;
+}
+
+input,
+button {
+  padding: 0.65rem 0.75rem;
+  border: 1px solid #788e86;
+  border-radius: 0.4rem;
+  font: inherit;
+}
+
+button {
+  margin-top: 0.75rem;
+  border-color: #176044;
+  background: #176044;
+  color: white;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+[role='status'] {
+  margin: 0.5rem 0 0;
+}
+
+.switch-form {
+  padding: 0.4rem 0;
+  border: 0;
+  background: transparent;
+  color: #176044;
+  text-decoration: underline;
+}
