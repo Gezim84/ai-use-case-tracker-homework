@@ -7,6 +7,46 @@ const projectUrl = import.meta.env.VITE_SUPABASE_URL;
 const publishableKey = import.meta.env.VITE_SUPABASE_ANON_KEY;
 const supabase = projectUrl && publishableKey ? createClient(projectUrl, publishableKey) : null;
 
+function EmployeeProfile({ userId }) {
+  const [profile, setProfile] = useState(null);
+  const [error, setError] = useState('');
+
+  useEffect(() => {
+    const request = new AbortController();
+
+    async function loadProfile() {
+      const { data, error: readError } = await supabase
+        .from('profiles')
+        .select('full_name, role')
+        .eq('id', userId)
+        .abortSignal(request.signal)
+        .single();
+
+      if (request.signal.aborted) return;
+      if (readError) {
+        setError('Couldn’t load your profile. Refresh the page to try again.');
+        return;
+      }
+      setProfile(data);
+    }
+
+    loadProfile();
+    return () => request.abort();
+  }, [userId]);
+
+  if (error) return <p role="status">{error}</p>;
+  if (!profile) return <p role="status">Loading your profile…</p>;
+
+  return (
+    <dl>
+      <dt>Full name</dt>
+      <dd>{profile.full_name}</dd>
+      <dt>Role</dt>
+      <dd>{profile.role}</dd>
+    </dl>
+  );
+}
+
 function App() {
   const [message, setMessage] = useState('');
   const [submitting, setSubmitting] = useState(false);
@@ -92,6 +132,7 @@ function App() {
         <section>
           <h2>You’re signed in</h2>
           <p>{session.user.email}</p>
+          <EmployeeProfile key={session.user.id} userId={session.user.id} />
           <button type="button" onClick={handleSignOut} disabled={submitting}>Sign out</button>
           <p role="status">{message}</p>
         </section>
