@@ -1,3 +1,6 @@
+import Dashboard from './Dashboard.jsx';
+import ManagerReview from './ManagerReview.jsx';
+import MyCases from './MyCases.jsx';
 import React, { useEffect, useState } from 'react';
 import { createRoot } from 'react-dom/client';
 import { createClient } from '@supabase/supabase-js';
@@ -7,7 +10,12 @@ const projectUrl = import.meta.env.VITE_SUPABASE_URL;
 const publishableKey = import.meta.env.VITE_SUPABASE_ANON_KEY;
 const supabase = projectUrl && publishableKey ? createClient(projectUrl, publishableKey) : null;
 
-function EmployeeProfile({ userId }) {
+// Public by design. Only configure a disposable account on a demo database.
+const demoEmail = import.meta.env.VITE_PUBLIC_DEMO_EMAIL;
+const demoPassword = import.meta.env.VITE_PUBLIC_DEMO_PASSWORD;
+
+function Workspace({ userId }) {
+  const [view, setView] = useState('mine');
   const [profile, setProfile] = useState(null);
   const [error, setError] = useState('');
 
@@ -38,12 +46,27 @@ function EmployeeProfile({ userId }) {
   if (!profile) return <p role="status">Loading your profile…</p>;
 
   return (
-    <dl>
+    <>
+      {profile.role === 'manager' && (
+        <nav className="bar" aria-label="Workspace">
+          <button aria-pressed={view === 'mine'} onClick={() => setView('mine')}>My use cases</button>
+          <button aria-pressed={view === 'review'} onClick={() => setView('review')}>Review</button>
+          <button aria-pressed={view === 'dashboard'} onClick={() => setView('dashboard')}>Dashboard</button>
+        </nav>
+      )}
+      {profile.role === 'manager' && view === 'dashboard'
+        ? <Dashboard client={supabase} />
+        : profile.role === 'manager' && view === 'review'
+        ? <ManagerReview client={supabase} />
+        : <MyCases client={supabase} userId={userId} />}
+      <h2>Account</h2>
+      <dl>
       <dt>Full name</dt>
       <dd>{profile.full_name}</dd>
       <dt>Role</dt>
       <dd>{profile.role}</dd>
-    </dl>
+      </dl>
+    </>
   );
 }
 
@@ -124,21 +147,28 @@ function App() {
   }
 
   return (
-    <main>
+    <main className={session ? "workspace" : undefined}>
       <h1>AI Use-Case Tracker</h1>
       {!ready ? (
         <p role="status">Checking your session…</p>
       ) : session ? (
         <section>
-          <h2>You’re signed in</h2>
+          <Workspace key={session.user.id} userId={session.user.id} />
           <p>{session.user.email}</p>
-          <EmployeeProfile key={session.user.id} userId={session.user.id} />
           <button type="button" onClick={handleSignOut} disabled={submitting}>Sign out</button>
           <p role="status">{message}</p>
         </section>
       ) : (
         <>
           <h2>{signingUp ? 'Create an account' : 'Sign in'}</h2>
+          {!signingUp && demoEmail && demoPassword && (
+            <details style={{ marginBottom: '1rem', overflowWrap: 'anywhere' }}>
+              <summary>Demo manager login</summary>
+              <p>Email <code>{demoEmail}</code></p>
+              <p>Password <code>{demoPassword}</code></p>
+              <p>This demo is shared. Use fictional data only.</p>
+            </details>
+          )}
           <form key={signingUp ? 'sign-up' : 'sign-in'} onSubmit={handleSubmit} onInput={() => setMessage('')}>
             {signingUp && (
               <>
@@ -180,6 +210,10 @@ function App() {
           </button>
         </>
       )}
+      <footer style={{ marginTop: '2rem' }}>
+        <a href="https://github.com/Gezim84/ai-use-case-tracker-homework"
+           target="_blank" rel="noopener noreferrer">View project on GitHub</a>
+      </footer>
     </main>
   );
 }
