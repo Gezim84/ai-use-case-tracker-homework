@@ -1,3 +1,4 @@
+import MyCases from './MyCases.jsx';
 import React, { useEffect, useState } from 'react';
 import { createRoot } from 'react-dom/client';
 import { createClient } from '@supabase/supabase-js';
@@ -124,13 +125,14 @@ function App() {
   }
 
   return (
-    <main>
+    <main className={session ? "workspace" : undefined}>
       <h1>AI Use-Case Tracker</h1>
       {!ready ? (
         <p role="status">Checking your session…</p>
       ) : session ? (
         <section>
-          <h2>You’re signed in</h2>
+          <MyCases key={session.user.id} client={supabase} userId={session.user.id} />
+          <h2>Account</h2>
           <p>{session.user.email}</p>
           <EmployeeProfile key={session.user.id} userId={session.user.id} />
           <button type="button" onClick={handleSignOut} disabled={submitting}>Sign out</button>
