@@ -1,3 +1,4 @@
+import Dashboard from './Dashboard.jsx';
 import ManagerReview from './ManagerReview.jsx';
 import MyCases from './MyCases.jsx';
 import React, { useEffect, useState } from 'react';
@@ -46,9 +47,12 @@ function Workspace({ userId }) {
         <nav className="bar" aria-label="Workspace">
           <button aria-pressed={view === 'mine'} onClick={() => setView('mine')}>My use cases</button>
           <button aria-pressed={view === 'review'} onClick={() => setView('review')}>Review</button>
+          <button aria-pressed={view === 'dashboard'} onClick={() => setView('dashboard')}>Dashboard</button>
         </nav>
       )}
-      {profile.role === 'manager' && view === 'review'
+      {profile.role === 'manager' && view === 'dashboard'
+        ? <Dashboard client={supabase} />
+        : profile.role === 'manager' && view === 'review'
         ? <ManagerReview client={supabase} />
         : <MyCases client={supabase} userId={userId} />}
       <h2>Account</h2>
