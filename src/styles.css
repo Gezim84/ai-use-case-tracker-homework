@@ -57,3 +57,16 @@ button {
   color: #176044;
   text-decoration: underline;
 }
+
+.workspace { max-width: 42rem; overflow-wrap: anywhere; margin-top: 2rem; }
+.cases { border-block: 1px solid #ccdad4; padding: 1rem 0 1.5rem; }
+.bar { display: flex; gap: .75rem; align-items: center; justify-content: space-between; flex-wrap: wrap; }
+.bar :is(h2,h3,button), .panel h3 { margin: 0; }
+.panel { margin-top: 1rem; padding: 1.1rem; background: white; border: 1px solid #d4e2dd; border-radius: .85rem; }
+.panel :is(select, textarea, input) { box-sizing: border-box; width: 100%; min-width: 0; font: inherit; background: white; color: inherit; border: 1px solid #788e86; padding: .65rem; border-radius: .4rem; }
+.panel .bar:last-child { border-top: 1px solid #e3ebe8; padding-top: .6rem; margin-top: .75rem; }
+.badge { background: #e0f3ec; color: #15583d; padding: .3rem .7rem; border-radius: 1rem; font-size: .875rem; font-weight: 600; }
+.detail { white-space: pre-wrap; }
+.plain { color: #176044; background: transparent; border-color: transparent; padding-inline: .25rem; }
+.danger, [role="alert"] { color: #9c2e28; }
+button:disabled { opacity: .6; cursor: default; }
