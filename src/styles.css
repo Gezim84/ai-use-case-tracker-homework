@@ -70,3 +70,6 @@ button {
 .plain { color: #176044; background: transparent; border-color: transparent; padding-inline: .25rem; }
 .danger, [role="alert"] { color: #9c2e28; }
 button:disabled { opacity: .6; cursor: default; }
+nav.bar { justify-content: flex-start; margin-bottom: 1rem; }
+nav [aria-pressed="false"] { background: transparent; color: #176044; }
+.panel > label { display: block; margin-bottom: .35rem; }

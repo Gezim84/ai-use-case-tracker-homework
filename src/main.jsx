@@ -1,3 +1,4 @@
+import ManagerReview from './ManagerReview.jsx';
 import MyCases from './MyCases.jsx';
 import React, { useEffect, useState } from 'react';
 import { createRoot } from 'react-dom/client';
@@ -8,7 +9,8 @@ const projectUrl = import.meta.env.VITE_SUPABASE_URL;
 const publishableKey = import.meta.env.VITE_SUPABASE_ANON_KEY;
 const supabase = projectUrl && publishableKey ? createClient(projectUrl, publishableKey) : null;
 
-function EmployeeProfile({ userId }) {
+function Workspace({ userId }) {
+  const [view, setView] = useState('mine');
   const [profile, setProfile] = useState(null);
   const [error, setError] = useState('');
 
@@ -39,12 +41,24 @@ function EmployeeProfile({ userId }) {
   if (!profile) return <p role="status">Loading your profile…</p>;
 
   return (
-    <dl>
+    <>
+      {profile.role === 'manager' && (
+        <nav className="bar" aria-label="Workspace">
+          <button aria-pressed={view === 'mine'} onClick={() => setView('mine')}>My use cases</button>
+          <button aria-pressed={view === 'review'} onClick={() => setView('review')}>Review</button>
+        </nav>
+      )}
+      {profile.role === 'manager' && view === 'review'
+        ? <ManagerReview client={supabase} />
+        : <MyCases client={supabase} userId={userId} />}
+      <h2>Account</h2>
+      <dl>
       <dt>Full name</dt>
       <dd>{profile.full_name}</dd>
       <dt>Role</dt>
       <dd>{profile.role}</dd>
-    </dl>
+      </dl>
+    </>
   );
 }
 
@@ -131,10 +145,8 @@ function App() {
         <p role="status">Checking your session…</p>
       ) : session ? (
         <section>
-          <MyCases key={session.user.id} client={supabase} userId={session.user.id} />
-          <h2>Account</h2>
+          <Workspace key={session.user.id} userId={session.user.id} />
           <p>{session.user.email}</p>
-          <EmployeeProfile key={session.user.id} userId={session.user.id} />
           <button type="button" onClick={handleSignOut} disabled={submitting}>Sign out</button>
           <p role="status">{message}</p>
         </section>
