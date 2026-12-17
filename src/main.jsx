@@ -10,6 +10,10 @@ const projectUrl = import.meta.env.VITE_SUPABASE_URL;
 const publishableKey = import.meta.env.VITE_SUPABASE_ANON_KEY;
 const supabase = projectUrl && publishableKey ? createClient(projectUrl, publishableKey) : null;
 
+// Public by design. Only configure a disposable account on a demo database.
+const demoEmail = import.meta.env.VITE_PUBLIC_DEMO_EMAIL;
+const demoPassword = import.meta.env.VITE_PUBLIC_DEMO_PASSWORD;
+
 function Workspace({ userId }) {
   const [view, setView] = useState('mine');
   const [profile, setProfile] = useState(null);
@@ -157,6 +161,14 @@ function App() {
       ) : (
         <>
           <h2>{signingUp ? 'Create an account' : 'Sign in'}</h2>
+          {!signingUp && demoEmail && demoPassword && (
+            <details style={{ marginBottom: '1rem', overflowWrap: 'anywhere' }}>
+              <summary>Demo manager login</summary>
+              <p>Email <code>{demoEmail}</code></p>
+              <p>Password <code>{demoPassword}</code></p>
+              <p>This demo is shared. Use fictional data only.</p>
+            </details>
+          )}
           <form key={signingUp ? 'sign-up' : 'sign-in'} onSubmit={handleSubmit} onInput={() => setMessage('')}>
             {signingUp && (
               <>
@@ -198,6 +210,10 @@ function App() {
           </button>
         </>
       )}
+      <footer style={{ marginTop: '2rem' }}>
+        <a href="https://github.com/Gezim84/ai-use-case-tracker-homework"
+           target="_blank" rel="noopener noreferrer">View project on GitHub</a>
+      </footer>
     </main>
   );
 }
