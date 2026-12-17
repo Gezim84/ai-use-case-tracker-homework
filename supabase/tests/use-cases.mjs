@@ -22,7 +22,7 @@ try {
       select nullif(current_setting('request.jwt.claim.sub', true), '')::uuid
     $$;
   `)
-  for (const name of ['20261214000100_employee_profiles','20261217000100_use_cases']) {
+  for (const name of ['20261214000100_employee_profiles','20261217000100_use_cases','20261217000200_manager_review']) {
     await db.exec(await readFile(new URL('../migrations/' + name + '.sql', import.meta.url), 'utf8'))
   }
   await db.exec(`
@@ -31,6 +31,7 @@ try {
     set role anon;
   `)
   await denied('select * from use_cases')
+  await denied("select review_use_case(null, 'In use', null)")
   await db.exec('reset role')
   await asUser(alice)
   assert.deepEqual(await query('select role from profiles'), [{role:'employee'}])
@@ -54,16 +55,20 @@ try {
   const [edit] = await query("update use_cases set title = 'Weekly' returning *")
   assert.equal(edit.title, 'Weekly')
   assert.ok(edit.updated_at > row.updated_at)
+  const review = `select review_use_case('${row.id}', 'In use', 'OK')`
+  await denied(review)
   await asUser(bob)
+  await denied(review)
   assert.deepEqual(await query('select * from use_cases'), [])
   assert.deepEqual(await query("update use_cases set title = 'Other' returning id"), [])
   assert.deepEqual(await query('delete from use_cases returning id'), [])
   await query(insert())
   await asUser(manager)
   assert.equal((await query('select * from use_cases join profiles on profiles.id = user_id')).length, 2)
-  await denied("update use_cases set title = 'Changed'")
+  assert.deepEqual(await query("update use_cases set title = 'Changed' returning id"), [])
   assert.deepEqual(await query('delete from use_cases returning id'), [])
-  await query(`update use_cases set status = 'In use', manager_comment = 'OK' where id = '${row.id}'`)
+  await assert.rejects(query(`select review_use_case('${row.id}', 'invalid', null)`), {code:'22023'})
+  await query(review)
   await query(insert())
   assert.equal((await query('delete from use_cases returning id')).length, 1)
   await asUser(alice)
